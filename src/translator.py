@@ -1,8 +1,14 @@
 import streamlit as st
 from openai import OpenAI
 import tempfile
+import os
 
-client = OpenAI(api_key=st.secrets["OPENAI_KEY"])
+OPENAI_KEY = os.getenv("OPENAI_KEY")
+WHITELIST = os.getenv("WHITELIST")
+APP_PASSWORD = os.getenv("APP_PASSWORD")
+MODEL = "whisper-1"
+
+client = OpenAI(api_key=OPENAI_KEY)
 
 def translate(audio_file):
     ext = "." + audio_file.name.split(".")[-1]
@@ -13,15 +19,15 @@ def translate(audio_file):
         # translate audio file
         with open(tmp.name, "rb") as file:
             result = client.audio.translations.create(
-                model="whisper-1",
+                model=MODEL,
                 file=file
             )
 
             return result.text
 
 def valid_user(un, pw):
-    users = st.secrets["whitelist"].split(",")
-    return (un.lower() in users) and (pw == st.secrets["APP_PASSWORD"])
+    users = WHITELIST.split(",")
+    return (un.lower() in users) and (pw == APP_PASSWORD)
 
 def init_state():
     if "translation" not in st.session_state:
