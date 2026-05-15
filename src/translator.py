@@ -20,7 +20,8 @@ def translate(audio_file):
             return result.text
 
 def valid_user(un, pw):
-    return (un.lower() in st.secrets["whitelist"]) and (pw == st.secrets["APP_PASSWORD"])
+    users = st.secrets["whitelist"].split(",")
+    return (un.lower() in users) and (pw == st.secrets["APP_PASSWORD"])
 
 def init_state():
     if "translation" not in st.session_state:
